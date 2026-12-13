@@ -206,6 +206,16 @@ main:not(:has(details[open])) #calendar .grid { grid-template-rows:min-content; 
  #calendar .grid .day { min-height:44px; }
  #now { min-height:44px; }
 }
+
+/* V79: dimensionnement stable, sans agrandissement intrinsèque de la grille. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+main:not(:has(details[open])) { height:100dvh; min-height:100dvh; }
+main:not(:has(details[open])) > section:has(#calendar) { flex:1 1 0; min-height:min-content; }
+main:not(:has(details[open])) #calendar,
+main:not(:has(details[open])) #calendar .scroll-month { flex:1 1 0; min-height:min-content; }
+main:not(:has(details[open])) #calendar .grid { flex:1 1 0; grid-template-rows:min-content; grid-auto-rows:minmax(44px,1fr); min-height:min-content; }
+main:not(:has(details[open])) #calendar .grid .day { height:auto; min-height:44px; }
+main > footer { flex-shrink:0; }
 </style>
 </head>
 <body>
