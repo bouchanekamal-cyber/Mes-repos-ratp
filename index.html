@@ -175,47 +175,19 @@ summary { font-size:clamp(14px,4vw,17px); }
   .tagline { margin-top:1px; }
 }
 @media (max-width:350px) { .settings-row { gap:4px; } summary,.settings-row summary { font-size:14px; } }
-/* Accueil : répartir l’espace disponible sans comprimer les formulaires. */
-main { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; gap:clamp(4px,0.8dvh,9px); }
-main > section, main > header, main > footer { flex-shrink:0; margin:0; }
-main:not(:has(details[open])) > section:has(#calendar) { flex:1 0 auto; display:flex; flex-direction:column; }
-main:not(:has(details[open])) #calendar { flex:1; display:flex; flex-direction:column; }
-main:not(:has(details[open])) #calendar .scroll-month { flex:1; display:flex; flex-direction:column; }
-main:not(:has(details[open])) #calendar .grid { flex:1; grid-template-rows:auto; grid-auto-rows:minmax(44px,1fr); }
-main:not(:has(details[open])) #calendar .grid .day { height:auto; min-height:44px; align-self:stretch; }
-main > section:has(details) summary { min-height:clamp(44px,5.8dvh,60px); display:list-item; padding-block:calc((clamp(44px,5.8dvh,60px) - 22px)/2); }
-#savedGroup { padding-block:calc((clamp(44px,5.8dvh,60px) - 22px)/2); }
-main > section:has(details:not([open])):not(:has(details[open])) { padding-block:0; }
-#calendar .grid > small { align-self:center; }
-@media (min-height:850px) { header { padding-block:16px; } .next-rest,#nextEvent { padding-block:12px; } }
-
-/* V78 : cadre utile du téléphone, sans masquer le contenu. */
-html,body { max-width:100%; margin:0; }
-main { width:100%; min-width:0; min-height:100dvh; padding: max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
-main > * { min-width:0; max-width:100%; }
-main:not(:has(details[open])) > section:has(#calendar) { flex:1 0 auto; }
-main:not(:has(details[open])) #calendar .grid { grid-template-rows:min-content; grid-auto-rows:minmax(44px,1fr); }
-#calendar .grid .day { min-width:0; }
-#dateDialog { max-width:calc(100vw - 16px); }
-@media (max-height:850px) {
- main { gap:5px; }
- header { padding-block:8px; }
- main > section:has(details) summary { min-height:44px; padding-block:11px; }
- #savedGroup { padding-block:11px; }
- .next-rest,#nextEvent { padding-block:6px; }
- #calendar .grid .day { min-height:44px; }
- #now { min-height:44px; }
-}
-
-/* V79: dimensionnement stable, sans agrandissement intrinsèque de la grille. */
+/* V81 : grille à hauteur explicite, sans boucle de flexbox. */
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-main:not(:has(details[open])) { height:100dvh; min-height:100dvh; }
-main:not(:has(details[open])) > section:has(#calendar) { flex:1 1 0; min-height:min-content; }
-main:not(:has(details[open])) #calendar,
-main:not(:has(details[open])) #calendar .scroll-month { flex:1 1 0; min-height:min-content; }
-main:not(:has(details[open])) #calendar .grid { flex:1 1 0; grid-template-rows:min-content; grid-auto-rows:minmax(44px,1fr); min-height:min-content; }
-main:not(:has(details[open])) #calendar .grid .day { height:auto; min-height:44px; }
-main > footer { flex-shrink:0; }
+main { display:flex; flex-direction:column; min-height:100dvh; gap:5px; padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+main > * { flex:none; margin:0; min-width:0; max-width:100%; }
+main > section:has(details:not([open])):not(:has(details[open])) { padding-block:0; }
+main > section:has(details) summary { min-height:44px; padding-block:11px; }
+#savedGroup { padding-block:11px; }
+#calendar .grid { grid-template-rows:auto; grid-auto-rows:var(--day-height,44px); }
+#calendar .grid .day { height:100%; min-height:44px; min-width:0; }
+#calendar .grid > small { align-self:center; }
+#dateDialog { max-width:calc(100vw - 16px); }
+#now { min-height:44px; }
+footer { margin-top:auto; }
 </style>
 </head>
 <body>
@@ -268,6 +240,31 @@ function shiftPicker(n){let d=new Date(utc(pickerY,pickerM+n,1));pickerY=d.getUT
 $('pickerPrev').onclick=()=>shiftPicker(-1);$('pickerNext').onclick=()=>shiftPicker(1);$('pickerCancel').onclick=()=>$('dateDialog').close();$('pickerOK').onclick=()=>{$('eventDate').value=pickerDate;syncDateButton();$('dateDialog').close()};
 const oldReset=resetEvent;resetEvent=function(){oldReset();syncDateButton()};const oldEdit=editEvent;editEvent=function(e){oldEdit(e);syncDateButton()};const oldOpen=openDate;openDate=function(t){oldOpen(t);syncDateButton()};syncDateButton();
 $('suggestionForm').addEventListener('submit',e=>e.preventDefault());
+
+// Mesurer le contenu à sa taille minimale, puis répartir le surplus.
+(() => {
+ const main=document.querySelector('main');
+ let frame=0;
+ function fit(){
+  frame=0;
+  const grid=main.querySelector('#calendar .grid'); if(!grid)return;
+  main.style.setProperty('--day-height','44px');
+  if(main.querySelector('details[open]'))return;
+  const rows=Math.ceil((grid.children.length-7)/7);
+  const footer=main.querySelector('footer');
+  const bottom=footer.getBoundingClientRect().bottom+parseFloat(getComputedStyle(main).paddingBottom);
+  const height=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);
+  // Le pied de page ne doit pas absorber le surplus pendant la mesure.
+  const extra=height-bottom+parseFloat(getComputedStyle(footer).marginTop);
+  main.style.setProperty('--day-height',Math.max(44,Math.floor(44+extra/rows))+'px');
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
+ window.addEventListener('resize',schedule); window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ main.addEventListener('toggle',schedule,true);
+ new MutationObserver(schedule).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+ document.fonts?.ready.then(schedule); fit();
+})();
 </script>
 </body>
 </html>
