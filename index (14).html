@@ -1,0 +1,348 @@
+<!doctype html><html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#007d78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>RailTime</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0;background:#eef5f4;color:#163b3b;font:16px system-ui }
+main { max-width:780px;margin:auto }
+header { background:#007d78;color:white;border-radius:20px }
+h1 { margin:0 }
+small { opacity:.85 }
+section { background:white;border-radius:18px }
+button,select { font:inherit;border:1px solid #c5d8d6;background:white;color:#163b3b;border-radius:10px;padding:10px;cursor:pointer }
+button.active,.rest { background:#007d78;color:white;border-color:#007d78 }
+.row { display:flex;align-items:center;justify-content:space-between;gap:8px }
+.grid { display:grid;grid-template-columns:repeat(7,1fr);text-align:center  }
+.day { min-height:44px;padding:8px 2px;border-radius:8px;background:#f0f5f4;color:#163b3b;position:relative }
+.day.rest { background:#007d78;color:white }
+.today { outline:2px solid #193d83;outline-offset:1px }
+.muted { color:#57716f;font-size:13px }
+h2 { font-size:20px;margin:0 0 12px }
+#summary { font-size:22px;font-weight:700 }
+footer { font-size:12px;color:#57716f }
+button:focus-visible { outline:3px solid #e9aa31 }
+body.dark { background:#102827;color:#e5f4f2 }
+body.dark section,body.dark button { background:#203d3b;color:#e5f4f2 }
+body.dark .rest,body.dark button.active { background:#007d78;color:white }
+body.dark .muted,body.dark footer { color:#b4ceca }
+@media(max-width:420px){.day{min-height:42px}}
+.phaseJ,body.dark .day.phaseJ { background:#FCE68A;color:#202030 }
+.phaseM,body.dark .day.phaseM { background:#ADD9F5;color:#202030 }
+.phaseN,body.dark .day.phaseN { background:#D8C4F2;color:#202030 }
+.day small { display:block;font-size:10px }
+#phaseSettings label { display:block;margin:10px 0 }
+.day.today { outline:3px solid #2563eb;outline-offset:0;z-index:1;font-weight:800;padding-top:5px;padding-bottom:5px }
+.day { min-width:0 }
+.day.today:focus-visible { outline:3px solid #2563eb }
+body.rose { --bg:#f9e9ee;--ink:#633449;--accent:#9b4767;--edge:#e5bacb }
+body.lavande { --bg:#efebfa;--ink:#49376c;--accent:#70549e;--edge:#d7c9ed }
+body.peche { --bg:#fff0e5;--ink:#713f30;--accent:#a9543b;--edge:#efc9b5 }
+body.sauge { --bg:#e9f0e5;--ink:#354b35;--accent:#526f4d;--edge:#c4d5bd }
+body:is(.rose,.lavande,.peche,.sauge) { background:var(--bg);color:var(--ink) }
+body:is(.rose,.lavande,.peche,.sauge) header { background:var(--accent) }
+body:is(.rose,.lavande,.peche,.sauge) button:not(.active),body:is(.rose,.lavande,.peche,.sauge) select { color:var(--ink);border-color:var(--edge) }
+body.dark select { background:#203d3b;color:#e5f4f2 }
+.theme-picker { width:100% }
+#themePanel { margin-top:10px;width:100% }
+#themeToggle { width:100%;text-align:left }
+#themeToggle::after { content:" ▾";float:right }
+#themeToggle[aria-expanded=true]::after { content:" ▴" }
+.theme-options button { width:100%;text-align:left }
+.theme-options { display:grid;grid-template-columns:minmax(0,1fr);gap:8px }
+.theme-options button[data-theme] { background:var(--swatch);color:var(--swatch-ink);border:2px solid #87918e;min-height:48px }
+.theme-options button[data-theme][aria-pressed=true] { outline:2px solid #2563eb;outline-offset:1px;font-weight:700 }
+.theme-options button[data-theme][aria-pressed=true]::after { content:" ✓" }
+.day.date-picked { box-shadow:inset 0 0 0 3px #f59e0b;position:relative;z-index:2 }
+#selected.date-picked-detail { font-weight:700;border-left:4px solid #f59e0b;padding:8px 10px;border-radius:4px }
+button.day.phaseJ { background:#FCE68A!important;color:#202030!important }
+button.day.phaseM { background:#ADD9F5!important;color:#202030!important }
+button.day.phaseN { background:#D8C4F2!important;color:#202030!important }
+#groupToggle { text-align:left  }
+#first { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;align-items:stretch }
+#first>button { width:100%;min-width:0;white-space:nowrap;text-align:center;min-height:44px }
+.next-rest #summary { font-size:16px;line-height:1.25;margin:3px 0 }
+.next-rest #detail { font-size:12px;line-height:1.25;margin:0 }
+summary { cursor:pointer;font-weight:700 }
+.settings-content { padding-top:14px }
+.settings-content>label { display:block;margin:10px 0 }
+#validateSettings { width:100%;margin-top:14px;background:#007d78;color:white;font-weight:700 }
+.settings-row { display:flex;align-items:flex-start;gap:12px }
+.settings-row details { flex:1;min-width:0 }
+#savedGroup { font-weight:700;color:inherit;white-space:nowrap }
+#eventCount { float:right;font-size:14px;font-weight:700;color:inherit;white-space:nowrap;margin-left:8px }
+#appointments form { display:grid;gap:8px;margin-top:12px }
+#appointments input:not([type=checkbox]),#appointments select { width:100%;padding:9px;border:1px solid #aabdbb;border-radius:8px;font:inherit;background:inherit;color:inherit }
+#appointments label { display:block }
+.event-item { padding:10px 0;border-bottom:1px solid #aabdbb }
+.event-item button { font-size:13px }
+.event-dot { position:absolute;bottom:2px;right:3px;width:7px;height:7px;background:#a855f7;border:1px solid white;border-radius:50% }
+#eventStatus { font-size:12px }
+#calendar { height:auto;min-height:0;overflow:visible;overscroll-behavior:auto;touch-action:pan-y;overflow-anchor:none }
+.scroll-month h3 { text-align:center;margin:8px 0 14px;text-transform:capitalize }
+.day { touch-action:pan-y;user-select:none;-webkit-touch-callout:none }
+#now { display:block;margin:10px auto 0;border:0;background:transparent;color:inherit;font-size:13px;padding:8px }
+#dateDialog { width:min(94vw,420px);max-height:90vh;overflow:auto;border:1px solid #aabdbb;border-radius:20px;padding:16px;background:white;color:inherit }
+body.dark #dateDialog { background:#203d3b }
+#dateDialog::backdrop { background:#0007 }
+#pickerGrid .rest { background:#007d78;color:white }
+#pickerGrid .picker-selected { box-shadow:inset 0 0 0 3px #f59e0b }
+#pickEventDate { text-align:left }
+#pickEventDate::after { content:" ▾";float:right }
+[hidden] { display:none!important }
+section { padding:16px;margin:12px 0 }
+summary { font-size:18px;line-height:1.35;min-height:44px;padding:10px 0;overflow-wrap:anywhere }
+.settings-row { align-items:flex-start;gap:8px }
+#savedGroup { padding:10px 0;font-size:15px }
+button,select { min-height:44px;line-height:1.25 }
+button { font-weight:500 }
+#groupToggle,#pair { max-width:100% }
+#groupToggle { width:100% }
+#calendar [data-nav],#pickerPrev,#pickerNext { width:44px;height:44px;flex:0 0 44px;padding:0;font-size:24px;line-height:1 }
+.scroll-month { padding:4px 0 12px }
+.scroll-month h3,#pickerMonth { flex:1;text-align:center;margin:0;font-size:18px;text-transform:capitalize }
+.scroll-month>.row { margin-bottom:10px }
+.grid { gap:5px }
+.grid>small { align-self:center;padding:3px 0 }
+.grid .day { min-height:44px;padding:6px 1px;font-weight:500 }
+body button.day.rest,body:is(.rose,.lavande,.peche,.sauge) button.day.rest,body.dark button.day.rest { background:#007d78;color:#fff;border-color:#007d78 }
+#validateSettings,#eventSave,#pickerOK { background:#007d78;color:white!important;border-color:#007d78;font-weight:700;min-height:46px }
+#eventCancel,#testTone { width:100% }
+#appointments input:not([type=checkbox]),#appointments select { min-height:44px }
+#appointments input[type=checkbox],#bi { width:18px;height:18px;vertical-align:middle;accent-color:#007d78 }
+.event-item button { min-height:44px;padding:8px 12px;margin:0 8px 4px 0 }
+.event-item button:last-child { margin-right:0 }
+#dateDialog .row:last-child { margin-top:16px }
+#dateDialog .row:last-child button { flex:1 }
+#pickerGroup { margin:0 0 12px;font-size:14px }
+#pickerGrid { margin-top:10px }
+.next-rest,#nextEvent { padding:12px 14px;margin:10px 0 }
+.next-rest small,#nextEvent small { font-size:11px;letter-spacing:.025em }
+.next-rest #summary,#nextEventText { font-size:16px;line-height:1.35;margin:4px 0 0 }
+.next-rest #detail { font-size:13px }
+#selected { min-height:0;margin:8px 0 5px;font-size:13px;line-height:1.4 }
+#now { min-height:44px;margin:4px auto 0 }
+footer { color:inherit;opacity:.8 }
+@media(max-width:420px){.settings-row summary{font-size:16px}#savedGroup{font-size:14px}.grid{gap:4px}.scroll-month h3,#pickerMonth{font-size:17px}#dateDialog{padding:12px}}
+#pickerGrid .picker-service { display:block;font-size:12px;font-weight:700;line-height:1.15;color:inherit;opacity:1 }
+.tagline { margin:6px 0 0;font-size:13px;font-weight:400;line-height:1.4;color:inherit }
+#suggestions form { display:grid;gap:10px;margin-top:12px }
+#suggestions input,#suggestions textarea { width:100%;font:inherit;padding:10px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;min-height:44px }
+#suggestions textarea { resize:vertical }
+#suggestions button { min-height:44px }
+/* Accueil compact : les formulaires ouverts restent défilables. */
+main { padding:8px; }
+header { padding:12px 14px; border-radius:16px; }
+h1 { font-size:24px; }
+.tagline { margin-top:3px; font-size:12px; }
+section { margin:7px 0; padding:8px 10px; border-radius:15px; }
+summary { min-height:44px; padding:11px 0; font-size:16px; line-height:22px; }
+#savedGroup { padding:11px 0; line-height:22px; font-size:14px; }
+#eventCount { line-height:22px; }
+.next-rest,#nextEvent { margin:7px 0; padding:8px 10px; }
+.next-rest #summary,#nextEventText { font-size:14px; margin:2px 0 0; }
+.next-rest #detail { font-size:12px; }
+.scroll-month { padding:0; }
+.scroll-month>.row { margin-bottom:3px; }
+.grid { gap:3px; }
+.grid>small { padding:0; }
+#calendar .grid .day { min-height:44px; padding:3px 1px; line-height:1.15; }
+#selected { margin:5px 0 2px; font-size:12px; }
+#selected + p { font-size:12px!important; margin:0!important; }
+#now { margin:0 auto; padding:4px; }
+footer { padding:2px 0 5px!important; }
+/* Adaptation à la largeur et à la hauteur utiles de l’écran. */
+main { width:100%; padding:clamp(6px,2vw,14px); }
+header { padding:clamp(8px,1.5dvh,16px) clamp(10px,3vw,20px); }
+h1 { font-size:clamp(22px,6vw,30px); }
+section { margin:clamp(4px,0.8dvh,10px) 0; padding:clamp(4px,0.8dvh,10px) clamp(8px,2.5vw,16px); }
+summary { font-size:clamp(14px,4vw,17px); }
+.settings-row summary { font-size:clamp(14px,4vw,17px); }
+#savedGroup,#eventCount { font-size:clamp(13px,3.5vw,15px); }
+.grid { grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(2px,0.8vw,5px); }
+#calendar .grid .day { min-height:44px; height:clamp(44px,6dvh,62px); font-size:clamp(14px,4vw,18px); }
+.next-rest,#nextEvent { margin:clamp(4px,0.8dvh,10px) 0; padding:clamp(5px,0.9dvh,10px) clamp(8px,2.5vw,16px); }
+#dateDialog { max-height:90vh; max-height:90dvh; }
+#selected,#selected + p { overflow-wrap:anywhere; }
+@media (max-height:780px) {
+  header { padding-block:8px; }
+  section:has(>details:not([open])),section:has(.settings-row details:not([open])) { padding-block:0; }
+  #calendar .grid .day { height:44px; }
+  .tagline { margin-top:1px; }
+}
+@media (max-width:350px) { .settings-row { gap:4px; } summary,.settings-row summary { font-size:14px; } }
+/* V81 : grille à hauteur explicite, sans boucle de flexbox. */
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+main { display:flex; flex-direction:column; min-height:100dvh; gap:5px; padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left)); }
+main > * { flex:none; margin:0; min-width:0; max-width:100%; }
+main > section:has(details:not([open])):not(:has(details[open])) { padding-block:0; }
+main > section:has(details) summary { min-height:44px; padding-block:11px; }
+#savedGroup { padding-block:11px; }
+#calendar .grid { grid-template-rows:auto; grid-auto-rows:var(--day-height,44px); }
+#calendar .grid .day { height:100%; min-height:44px; min-width:0; }
+#calendar .grid > small { align-self:center; }
+#dateDialog { max-width:calc(100vw - 16px); }
+#now { min-height:44px; }
+footer { margin-top:auto; }
+
+
+#eventList .event-day { background:var(--day-bg);color:#163b3b;border-radius:12px;padding:10px;margin:8px 0; }
+#eventList .event-day-title { font-size:14px;font-weight:700;margin:0 0 7px;text-transform:capitalize; }
+#eventList .event-item { background:#fff;color:#163b3b;border:0;border-radius:9px;padding:8px 10px;margin:6px 0 0; }
+#eventList .event-item .muted { color:#57716f;margin:4px 0; }
+#eventList .event-item button { background:#fff;color:#163b3b; }
+#eventList .event-title { display:flex;align-items:center;gap:8px;overflow-wrap:anywhere; }
+#eventList .event-title::before { content:'';background:var(--event-color);width:10px;height:10px;border-radius:50%;flex:none; }
+body.dark #eventList .event-day { background:var(--day-dark);color:#e5f4f2; }
+body.dark #eventList .event-item,body.dark #eventList .event-item button { background:#203d3b;color:#e5f4f2; }
+body.dark #eventList .event-item .muted { color:#b4ceca; }
+</style>
+<style>
+#rtWelcome{position:fixed;inset:0;z-index:9999;background:#146c51;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px;transition:opacity .3s;cursor:pointer}#rtWelcome[hidden]{display:none}#rtWelcome h2{font-size:32px;margin:0}#rtWelcome p{margin:0;color:white}#rtBackup{margin-top:12px}#rtBackup button{width:100%;margin-top:8px}#rtBackupStatus{overflow-wrap:anywhere}@media(prefers-reduced-motion:reduce){#rtWelcome{transition:none}}
+
+#eventAdd{display:block;margin:8px 0 8px auto;width:44px;min-height:44px;font-size:26px;padding:0}
+#eventColors{border:0;padding:4px 0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}#eventColors label{position:relative;display:grid;place-items:center;width:44px;height:44px;margin:0}#eventColors input{position:absolute;opacity:0;width:100%;height:100%;margin:0}#eventColors span{display:block;width:28px;height:28px;border-radius:50%;background:var(--event-color);border:2px solid transparent}#eventColors input:checked+span{outline:2px solid currentColor;outline-offset:3px}#eventColors input:focus-visible+span{outline:3px solid #2563eb}
+.event-dots{position:absolute;bottom:2px;left:2px;right:2px;display:flex;justify-content:center;gap:2px;flex-wrap:wrap;pointer-events:none}.event-dots .event-dot{position:static;flex:0 0 7px}
+#restMenu summary{display:block;cursor:pointer;position:relative;padding:0;font-weight:normal}#restMenu summary::before{content:none}#restMenu summary::after{content:none}.rest-heading{display:flex;justify-content:space-between;align-items:center;font-size:11px;gap:6px}.rest-heading::after{content:'▾'}#restMenu[open] .rest-heading::after{content:'▴'}#restCountdown{margin-left:auto;font-weight:700}#restMenu #summary,#restMenu #detail{display:block}#restMenu #summary{font-weight:700}#restBlocks p{font-size:13px;border-top:1px solid var(--border,#aaa);padding-top:8px;margin:8px 0}
+</style><style>#rtWelcome{padding:clamp(12px,4vw,28px);gap:clamp(6px,2dvh,18px);overflow:auto;font-size:clamp(14px,min(4.5vw,3.2dvh),21px);line-height:1.35}#rtWelcome h2{font-size:clamp(26px,min(9vw,6dvh),48px)}#rtWelcome p{max-width:36ch}#rtWelcome img{width:clamp(48px,min(28vw,19dvh),144px);height:auto;flex-shrink:0}#rtWelcome small{font-size:.8em}@media(max-height:360px){#rtWelcome{justify-content:safe center;gap:4px;padding:8px;font-size:12px}#rtWelcome h2{font-size:22px}#rtWelcome img{width:48px}}</style><style>
+main > header.brand-header { display:flex; align-items:center; gap:clamp(10px,3vw,16px); padding:clamp(8px,1.3dvh,14px) clamp(12px,3vw,20px); border-radius:18px; background:linear-gradient(125deg,var(--accent,#007d78),#103e39); color:#fff; box-shadow:0 2px 8px #00000018; }
+body.dark main > header.brand-header { background:linear-gradient(125deg,#245b54,#102827); }
+.brand-logo { width:clamp(44px,min(15vw,8dvh),64px); height:auto; flex:none; border-radius:12px; box-shadow:0 2px 6px #0003; }
+.brand-copy { min-width:0; }
+.brand-header h1 { font-size:clamp(25px,7vw,34px); font-weight:800; letter-spacing:-.6px; line-height:1.08; }
+.brand-header .tagline { margin:4px 0 0; font-size:clamp(11px,3.3vw,14px); line-height:1.3; color:#fff; opacity:.95; }
+</style><style>
+#rtWelcome{box-sizing:border-box;background:linear-gradient(145deg,#234d70,#142f49 75%);gap:clamp(10px,2.5dvh,26px);padding:clamp(12px,5vw,32px);justify-content:safe center}
+body.dark #rtWelcome{background:linear-gradient(145deg,#234d70,#102335)}
+.welcome-brand,.welcome-privacy{display:flex;flex-direction:column;align-items:center;gap:clamp(5px,1.3dvh,12px);width:100%;max-width:380px;box-sizing:border-box}
+#rtWelcome .welcome-brand img{width:clamp(52px,min(27vw,17dvh),120px);border-radius:20%;box-shadow:0 6px 20px #0003}
+#rtWelcome h2{font-weight:800;letter-spacing:-.7px;line-height:1.05}
+#rtWelcome .welcome-brand p{opacity:.95;font-size:.9em}
+.welcome-privacy{background:#ffffff14;border:1px solid #ffffff40;border-radius:20px;padding:clamp(10px,2.5dvh,22px);font-size:.88em}
+.welcome-privacy strong{font-size:1.08em}.welcome-privacy p{line-height:1.5}
+#rtWelcome small{letter-spacing:1.5px;opacity:.85}
+@media(max-height:360px){#rtWelcome{gap:5px;padding:6px}.welcome-brand,.welcome-privacy{gap:3px}.welcome-privacy{padding:6px}#rtWelcome .welcome-brand img{width:40px}}
+</style>
+<style>#rtWelcome .welcome-train{width:clamp(24px,min(12vw,7dvh),48px);height:auto;flex-shrink:0;color:white}@media(max-height:360px){#rtWelcome .welcome-train{width:22px}}</style><style>
+#groupToggle[hidden],#pair[hidden]{display:none!important}.rtChoices{display:flex;gap:6px;width:100%;margin:6px 0}.rtChoices button{flex:1;min-width:0;min-height:44px;padding:8px 3px;font-size:clamp(12px,3.4vw,15px);border:2px solid transparent;color:var(--ci);background:var(--cb);border-radius:10px;font-weight:600}.rtChoices button[aria-pressed=true]{border-color:var(--ci);box-shadow:inset 0 0 0 1px var(--ci);font-weight:800}.rtChoices [data-value="1"]{--cb:#d6e9ff;--ci:#185ba5}.rtChoices [data-value="2"]{--cb:#d8efdf;--ci:#247343}.rtChoices [data-value="3"]{--cb:#ffe5c5;--ci:#a45c12}.rtChoices [data-value="JM"]{--cb:#fff0c2;--ci:#805600}.rtChoices [data-value="MN"]{--cb:#dce2fa;--ci:#39478c}
+#appointments summary{display:flex;align-items:center;gap:8px;list-style:none}#appointments summary::-webkit-details-marker{display:none}#appointments summary::before{content:'▸'}#appointments[open] summary::before{content:'▾'}#eventCount{float:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;background:#e9ddfb;color:#69349f;border-radius:10px;box-sizing:border-box}body.dark #eventCount{background:#59417a;color:#fff}
+#rtWelcome,body.dark #rtWelcome{background:#eaf1f8;color:#173c60;gap:clamp(5px,1.8dvh,18px);padding:clamp(8px,4vw,26px);box-sizing:border-box}#rtWelcome h2{color:#173c60;font-size:clamp(26px,6dvh,40px);margin:0}#rtWelcome h3{font-size:clamp(18px,4dvh,26px);margin:0;color:#173c60}#rtWelcome p{color:#46627c;line-height:1.5;margin:0}#rtWelcome .rtMetro{width:clamp(70px,min(50vw,30dvh),210px);height:auto;flex-shrink:0}#rtWelcome .rtMotto{background:#dce8f4;border-radius:16px;padding:clamp(6px,2dvh,16px);width:min(100%,320px);box-sizing:border-box;line-height:1.5}#rtWelcome small{color:#657d94;opacity:1;letter-spacing:0;font-weight:600}.rtTrain{transform-origin:100px 146px;animation:rtArrival 3s ease-out both}.rtLights{animation:rtLights 2.4s both}@keyframes rtArrival{from{transform:translateY(-28px) scale(.5)}to{transform:translateY(4px) scale(1)}}@keyframes rtLights{from{opacity:.4}to{opacity:1;filter:drop-shadow(0 0 5px white)}}@media(prefers-reduced-motion:reduce){.rtTrain,.rtLights{animation:none}}
+</style></head>
+<body>
+<main><header class="brand-header"><img class="brand-logo" src="icon-192.png" alt="" width="56" height="56"><div class="brand-copy"><h1>RailTime</h1><p class="tagline">Le calendrier qui suit votre rythme.</p></div></header>
+<section><div class="settings-row"><details id="settings"><summary>⚙ Mes paramètres</summary><div class="settings-content"><strong>Repos</strong><select hidden id="groupToggle" aria-label="Repos"><option value="1">Repos 1</option><option value="2">Repos 2</option><option value="3">Repos 3</option></select><span class="rtChoices" role="group" aria-label="Repos"><button type="button" data-choice="groupToggle" data-value="1" aria-pressed="false">Repos 1</button><button type="button" data-choice="groupToggle" data-value="2" aria-pressed="false">Repos 2</button><button type="button" data-choice="groupToggle" data-value="3" aria-pressed="false">Repos 3</button></span><hr><label><input type="checkbox" id="bi"> <strong>Je travaille en bi-phase</strong></label><div id="phaseSettings" hidden><label for="pair">Type de bi-phase</label><select hidden id="pair"><option value="JM">Jour / Mixte</option><option value="MN">Mixte / Nuit</option></select><span class="rtChoices" role="group" aria-label="Type de bi-phase"><button type="button" data-choice="pair" data-value="JM" aria-pressed="false">Jour / Mixte</button><button type="button" data-choice="pair" data-value="MN" aria-pressed="false">Mixte / Nuit</button></span><div><strong>Mon service du jour</strong><p id="serviceDate"></p><p id="serviceNote" class="muted"></p><div id="first" class="row" role="group" aria-label="Choix du service"></div></div><p id="phaseError" role="status" class="muted"></p></div><hr><label><strong>Thème</strong></label><div class="theme-picker"><button id="themeToggle" type="button" aria-expanded="false" aria-controls="themePanel">Thème de couleur</button><div id="themePanel" hidden><div class="theme-options" role="group" aria-label="Choix de couleur"><button type="button" data-theme="light" aria-pressed="false" style="--swatch:#ffffff;--swatch-ink:#163b3b">Clair</button><button type="button" data-theme="dark" aria-pressed="false" style="--swatch:#203d3b;--swatch-ink:#ffffff">Sombre</button><button type="button" data-theme="rose" aria-pressed="false" style="--swatch:#f9e9ee;--swatch-ink:#633449">Rose poudré</button><button type="button" data-theme="lavande" aria-pressed="false" style="--swatch:#efebfa;--swatch-ink:#49376c">Lavande</button><button type="button" data-theme="peche" aria-pressed="false" style="--swatch:#fff0e5;--swatch-ink:#713f30">Pêche pastel</button><button type="button" data-theme="sauge" aria-pressed="false" style="--swatch:#e9f0e5;--swatch-ink:#354b35">Vert sauge</button></div></div></div><button type="button" id="validateSettings">Valider mes paramètres</button><details id="rtBackup"><summary>Sauvegarde et restauration</summary><p class="muted">Le fichier contient vos rendez-vous et paramètres. Gardez-le en lieu sûr.</p><button type="button" id="rtExport">Sauvegarder mes données</button><button type="button" id="rtImport">Restaurer mes données</button><input id="rtFile" type="file" accept=".json,application/json" hidden><p id="rtBackupStatus" role="status"></p></details></div></details><span id="savedGroup"></span></div></section>
+<section><details id="appointments"><summary>📅 Mes rendez-vous <span id="eventCount" aria-label="0 rendez-vous à venir">0</span></summary><button type="button" id="eventAdd" aria-label="Ajouter un rendez-vous">+</button><div id="eventList"></div><form id="eventForm" hidden><label>Intitulé du rendez-vous<input id="eventName" required maxlength="150" placeholder="Ex : Dentiste"></label><label for="pickEventDate">Date</label><input id="eventDate" type="hidden"><button type="button" id="pickEventDate" aria-haspopup="dialog">Choisir une date</button><dialog id="dateDialog" aria-label="Sélectionnez une date"><p id="pickerGroup"></p><div class="row"><button type="button" id="pickerPrev" aria-label="Mois précédent">‹</button><strong id="pickerMonth"></strong><button type="button" id="pickerNext" aria-label="Mois suivant">›</button></div><div id="pickerGrid" class="grid"></div><div class="row"><button type="button" id="pickerCancel">Annuler</button><button type="button" id="pickerOK">OK</button></div></dialog><label>Heure<input id="eventTime" type="time" required></label><fieldset id="eventColors"><legend>Couleur du rendez-vous (proposée automatiquement)</legend><label style="--event-color:#8b5cf6"><input type="radio" name="eventColor" value="#8b5cf6" aria-label="Violet" checked><span></span></label><label style="--event-color:#0d9488"><input type="radio" name="eventColor" value="#0d9488" aria-label="Turquoise"><span></span></label><label style="--event-color:#3b82f6"><input type="radio" name="eventColor" value="#3b82f6" aria-label="Bleu"><span></span></label><label style="--event-color:#e69a35"><input type="radio" name="eventColor" value="#e69a35" aria-label="Orange"><span></span></label><label style="--event-color:#e05252"><input type="radio" name="eventColor" value="#e05252" aria-label="Rouge"><span></span></label><label style="--event-color:#db649e"><input type="radio" name="eventColor" value="#db649e" aria-label="Rose"><span></span></label></fieldset><label><input id="eventReminder" type="checkbox"> Activer un rappel</label><label id="eventDelayWrap" hidden>Délai<select id="eventDelay"><option value="5">5 minutes avant</option><option value="15">15 minutes avant</option><option value="30">30 minutes avant</option><option value="60" selected>1 heure avant</option><option value="120">2 heures avant</option><option value="1440">24 heures avant</option><option value="2880">2 jours avant</option><option value="10080">1 semaine avant</option></select></label><div id="soundOptions" hidden><label><input type="checkbox" id="eventSound" checked> Sonnerie</label><label><input type="checkbox" id="eventVibration" checked> Vibration</label><label>Sonnerie de rappel<select id="eventTone"><option value="bell">Cloche douce</option><option value="chime">Carillon</option><option value="beep">Bip classique</option><option value="alarm">Alarme</option></select></label><button type="button" id="testTone">Écouter la sonnerie</button></div><button id="eventSave">Enregistrer</button><button type="button" id="eventCancel">Annuler</button><p class="muted">Rappels disponibles lorsque RailTime est ouvert. Pour un rappel application fermée, utilisez le calendrier du téléphone.</p></form></details><div id="eventStatus" role="status"></div></section>
+<section class="next-rest"><details id="restMenu"><summary><span class="rest-heading">PROCHAIN REPOS <span id="restCountdown"></span></span><span id="summary"></span><span id="detail"></span></summary><div id="restBlocks"></div></details></section>
+
+<section><div id="calendar" aria-label="Calendrier mensuel"></div><p id="selected" aria-live="polite"></p><p style="margin:0 0 4px;font-size:13px;line-height:1.4">Appui long sur une date pour ajouter un rendez-vous.</p><button id="now" type="button">↶ Revenir à aujourd’hui</button></section>
+<section><details id="suggestions"><summary>💡 Suggestions</summary><form id="suggestionForm"><strong>Aidez-nous à améliorer RailTime</strong><input name="nom" autocomplete="family-name" placeholder="Nom" aria-label="Nom" required><input name="prenom" autocomplete="given-name" placeholder="Prénom" aria-label="Prénom" required><input name="email" type="email" autocomplete="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail" required><textarea name="suggestion" rows="4" placeholder="Suggestion…" aria-label="Suggestion" required></textarea><button type="submit" disabled>Envoyer ma suggestion</button><p class="muted">Envoi prochainement disponible.</p></form></details></section>
+<footer style="text-align:center;font-size:0.85rem;padding:8px 0 16px"><strong>kb solutions</strong></footer></main>
+<script>function rtChoices(){document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(document.getElementById(b.dataset.choice).value===b.dataset.value)))}document.addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b)return;const sel=document.getElementById(b.dataset.choice);if(sel.value!==b.dataset.value){sel.value=b.dataset.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}rtChoices()});</script><script>
+const cycle=[1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 2, 2, 2, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3];const base=Date.UTC(2005,0,1),ms=86400000;const today=new Date();let y=today.getFullYear(),m=today.getMonth(),g=1;try{g=+localStorage.getItem('ratpRepos')||1}catch{};const $=id=>document.getElementById(id);const utc=(y,m,d)=>Date.UTC(y,m,d);const fmt=(t,opt)=>new Date(t).toLocaleDateString('fr-FR',{...opt,timeZone:'UTC'});const td=utc(today.getFullYear(),today.getMonth(),today.getDate());function idx(t){return ((Math.round((t-base)/ms)%42)+42)%42}function rest(t){return cycle[idx(t)]}function holidays(y){let h={};for(const [m,d,n] of [[0,1,'Premier de l’An'],[4,1,'Fête du travail'],[4,8,'Victoire 1945'],[6,14,'Fête nationale'],[7,15,'Assomption'],[10,1,'Toussaint'],[10,11,'Armistice'],[11,25,'Noël']])h[utc(y,m,d)]=n;let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),k=Math.floor((b-f+1)/3),j=(19*a+b-d-k+15)%30,l=Math.floor(c/4),n=(32+2*e+2*l-j-c%4)%7,p=Math.floor((a+11*j+22*n)/451),q=j+n-7*p+114,E=utc(y,Math.floor(q/31)-1,q%31+1);for(const [off,name] of [[0,'Pâques'],[1,'Lundi de Pâques'],[39,'Ascension'],[49,'Pentecôte'],[50,'Lundi de Pentecôte']])h[E+off*ms]=name;return h}let prefs={bi:false,pair:'JM',anchor:'',first:'J'};try{Object.assign(prefs,JSON.parse(localStorage.getItem('ratpPhase')||'{}'))}catch{};const names={J:'Jour',M:'Mixte',N:'Nuit'};function anchorTime(){return Date.parse(prefs.anchor+'T00:00:00Z')}function valid(){let a=anchorTime();return prefs.bi&&Number.isFinite(a)&&rest(a)!==g&&prefs.pair.includes(prefs.first)}function phase(t){if(!valid()||rest(t)===g)return '';let a=anchorTime(),lo=Math.min(a,t),hi=Math.max(a,t),n=0;let blocks=Math.floor((hi-lo)/(42*ms));let per=0;for(let i=1;i<=42;i++)if(rest(lo+i*ms)!==g&&rest(lo+(i-1)*ms)===g)per++;n=blocks*per;for(let u=lo+(blocks*42+1)*ms;u<=hi;u+=ms)if(rest(u)!==g&&rest(u-ms)===g)n++;return n%2?prefs.pair.replace(prefs.first,''):prefs.first}function referenceDay(){let t=td;while(rest(t)===g)t+=ms;return t}function sync(){ $('bi').checked=prefs.bi;$('phaseSettings').hidden=!prefs.bi;$('pair').value=prefs.pair;rtChoices();let t=referenceDay();$('serviceDate').textContent=fmt(td,{dateStyle:'full'});$('serviceNote').textContent=t!==td?'En repos aujourd’hui · Service du '+fmt(t,{dateStyle:'full'}):'';let current=phase(t);$('first').innerHTML=[...prefs.pair].map(p=>`<button type="button" data-service="${p}" aria-pressed="${current===p}" style="background:${{J:'#FCE68A',M:'#ADD9F5',N:'#D8C4F2'}[p]};color:#202030;${current===p?'outline:3px solid #2563eb;outline-offset:2px':''}">${names[p]}</button>`).join('');$('phaseError').textContent=prefs.bi&&!valid()?'Choisissez votre service.':'';}function savePhase(){try{localStorage.setItem('ratpPhase',JSON.stringify(prefs))}catch{}sync();render()}$('bi').onchange=()=>{prefs.bi=$('bi').checked;savePhase()};$('pair').onchange=()=>{prefs.pair=$('pair').value;prefs.anchor='';prefs.first=prefs.pair[0];savePhase()};$('first').onclick=e=>{let b=e.target.closest('[data-service]');if(!b)return;prefs.anchor=new Date(referenceDay()).toISOString().slice(0,10);prefs.first=b.dataset.service;savePhase()};sync();function month(y,m){let h=holidays(y),first=utc(y,m,1),start=(new Date(first).getUTCDay()+6)%7,days=new Date(utc(y,m+1,0)).getUTCDate(),s='<div class="grid">'+['L','M','M','J','V','S','D'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat(start);for(let d=1;d<=days;d++){let t=utc(y,m,d);s+=`<button class="day ${rest(t)===g?'rest':phase(t)?'phase'+phase(t):''} ${t===td?'today':''} ${h[t]?'holiday':''}" data-t="${t}" aria-label="${fmt(t,{dateStyle:'full'})}, repos ${rest(t)}${h[t]?', '+h[t]:''}">${d}${phase(t)?`<small>${phase(t)}</small>`:''}</button>`}return s+'</div>'}
+function monthBlock(i){let yy=Math.floor(i/12),mm=((i%12)+12)%12;return `<div class="scroll-month" data-month="${i}"><div class="row"><button type="button" data-nav="-1" aria-label="Mois précédent">‹</button><h3>${fmt(utc(yy,mm,1),{month:'long',year:'numeric'})}</h3><button type="button" data-nav="1" aria-label="Mois suivant">›</button></div>${month(yy,mm)}</div>`}
+function goToday(){let now=new Date();y=now.getFullYear();m=now.getMonth();render()}
+function renderMonths(){$('calendar').innerHTML=monthBlock(y*12+m)}
+function restRange(a,b){return fmt(a,{day:"numeric",month:"long",year:"numeric"})+" – "+fmt(b,{day:"numeric",month:"long",year:"numeric"})}let dateTimer;function clearDatePick(){clearTimeout(dateTimer);document.querySelectorAll(".date-picked").forEach(el=>el.classList.remove("date-picked"));$("selected").classList.remove("date-picked-detail");$("selected").textContent="Touchez une date pour consulter son détail."}function render(){clearDatePick();sync(); $('groupToggle').value=String(g);rtChoices();let t=td;while(rest(t)!==g)t+=ms;$('summary').textContent=t===td?'Vous êtes en repos':fmt(t,{dateStyle:'full'});let end=t;while(rest(end+ms)===g)end+=ms;$('detail').textContent=restRange(t,end)+' · '+((end-t)/ms+1)+' j'+(t===td?' restants':' de repos');$('restCountdown').textContent=t===td?'En repos':'J-'+Math.round((t-td)/ms);let blocks=$('restBlocks');blocks.replaceChildren();let start=end+ms;for(let i=0;i<3;i++){while(rest(start)!==g)start+=ms;let last=start;while(rest(last+ms)===g)last+=ms;let line=document.createElement('p');line.textContent=restRange(start,last)+' · '+((last-start)/ms+1)+' j';blocks.append(line);start=last+ms;}renderMonths();$('selected').textContent='Touchez une date pour consulter son détail.'}function choose(x){if(g!==x)prefs.anchor='';g=x;try{localStorage.setItem('ratpPhase',JSON.stringify(prefs))}catch{};try{localStorage.setItem('ratpRepos',x)}catch{}render()}function move(d){let t=new Date(utc(y,m+d,1));y=t.getUTCFullYear();m=t.getUTCMonth();render()}let pendingGroup=g;$('groupToggle').onchange=e=>{pendingGroup=Number(e.target.value);if(g!==pendingGroup)prefs.anchor='';g=pendingGroup;sync();render()};$('now').onclick=()=>goToday('smooth');$('calendar').onclick=e=>{let b=e.target.closest('[data-t]');if(!b)return;clearDatePick();b.classList.add('date-picked');$('selected').classList.add('date-picked-detail');let t=+b.dataset.t,h=holidays(new Date(t).getUTCFullYear())[t];$('selected').textContent=fmt(t,{dateStyle:'full'})+' · '+(rest(t)===g?'Mon repos':(phase(t)?names[phase(t)]:'Hors repos'))+' · Repos '+rest(t)+(h?' · '+h:'');dateTimer=setTimeout(clearDatePick,5000)};render();
+
+const themes=['light','dark','rose','lavande','peche','sauge'];let selectedTheme='light';function applyTheme(t){if(!themes.includes(t))t='light';selectedTheme=t;document.body.classList.remove(...themes);document.body.classList.add(t);document.querySelectorAll('[data-theme]').forEach(btn=>{btn.setAttribute('aria-pressed',String(btn.dataset.theme===t));if(btn.dataset.theme===t){const toggle=$('themeToggle');toggle.textContent=btn.textContent;toggle.style.background=btn.style.getPropertyValue('--swatch');toggle.style.color=btn.style.getPropertyValue('--swatch-ink');}});}let savedTheme='light';try{savedTheme=localStorage.getItem('ratpTheme')||'light'}catch{}applyTheme(savedTheme);$('themeToggle').onclick=()=>{const panel=$('themePanel');panel.hidden=!panel.hidden;$('themeToggle').setAttribute('aria-expanded',String(!panel.hidden));};document.querySelectorAll('[data-theme]').forEach(btn=>btn.onclick=()=>{applyTheme(btn.dataset.theme);try{localStorage.setItem('ratpTheme',selectedTheme)}catch{}$('themePanel').hidden=true;$('themeToggle').setAttribute('aria-expanded','false');$('themeToggle').focus();});
+$('validateSettings').onclick=()=>{choose(g);$('savedGroup').textContent='Repos '+g;$('settings').open=false;};if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(console.error);
+
+$('savedGroup').textContent='Repos '+g;
+let events=[];try{events=JSON.parse(localStorage.getItem('railtimeEvents')||'[]');if(!Array.isArray(events))events=[]}catch{}let editing=null;const eventColors=['#8b5cf6', '#0d9488', '#3b82f6', '#e69a35', '#e05252', '#db649e'];const eventColor=e=>eventColors.includes(e.color)?e.color:eventColors[0];
+function nextEventColor(items){const counts=eventColors.map(c=>items.filter(e=>e.color===c).length);return eventColors[counts.indexOf(Math.min(...counts))]}
+function assignMissingColors(){const assigned=events.filter(e=>eventColors.includes(e.color));let changed=false;for(const e of events){if(!eventColors.includes(e.color)){e.color=nextEventColor(assigned);assigned.push(e);changed=true}}if(changed)saveEvents()}
+assignMissingColors();function formMode(open){$('eventForm').hidden=!open;$('eventList').hidden=open;$('eventAdd').hidden=open}function appendDots(b,date){const matches=events.filter(e=>e.date===date);if(!matches.length)return;const dots=document.createElement('span');dots.className='event-dots';for(const e of matches){const dot=document.createElement('span');dot.className='event-dot';dot.style.backgroundColor=eventColor(e);dots.append(dot)}b.append(dots);b.setAttribute('aria-label',b.getAttribute('aria-label')+' · '+matches.length+' rendez-vous')}
+const localDay=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const eventMoment=e=>new Date(e.date+'T'+e.time).getTime();const eventLabel=e=>new Date(e.date+'T'+e.time).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+function saveEvents(){try{localStorage.setItem('railtimeEvents',JSON.stringify(events));return true}catch{$('eventStatus').textContent='Impossible de sauvegarder sur cet appareil.';return false}}
+function resetEvent(){editing=null;$('eventForm').reset();$('eventForm').elements.eventColor.value=nextEventColor(events);$('eventDate').value=localDay();$('eventTime').value='09:00';$('eventDelayWrap').hidden=true;$('soundOptions').hidden=true;formMode(false);$('eventSave').textContent='Enregistrer'}
+function editEvent(e){editing=e.id;$('eventName').value=e.name;$('eventDate').value=e.date;$('eventTime').value=e.time;$('eventReminder').checked=e.rem;$('eventDelay').value=e.delay;$('eventDelayWrap').hidden=!e.rem;$('soundOptions').hidden=!e.rem;$('eventSound').checked=e.sound!==false;$('eventVibration').checked=e.vibration!==false;$('eventTone').value=e.tone||'bell';formMode(true);document.querySelectorAll('[name=eventColor]').forEach(r=>r.checked=r.value===eventColor(e));$('eventSave').textContent='Enregistrer la modification';$('appointments').open=true;$('eventName').focus()}
+function showEvents(){let list=$('eventList');list.replaceChildren();const backgrounds=['#ede5fa','#dfeefc','#fce8e4','#e0f2e7','#fff0d6','#f9e3ef'];const darks=['#493b60','#304b66','#60413d','#315547','#5c4c30','#583c50'];let day=null,group=null,index=0;for(const e of [...events].sort((a,b)=>eventMoment(a)-eventMoment(b))){if(day!==e.date){day=e.date;group=document.createElement('div');group.className='event-day';group.style.setProperty('--day-bg',backgrounds[index%backgrounds.length]);group.style.setProperty('--day-dark',darks[index%darks.length]);index++;const heading=document.createElement('p');heading.className='event-day-title';heading.textContent=new Date(day+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});group.append(heading);list.append(group)}let item=document.createElement('div');item.className='event-item';item.style.borderInlineStart='4px solid '+eventColor(e);let title=document.createElement('strong');title.className='event-title';title.style.setProperty('--event-color',eventColor(e));title.textContent=e.name;let info=document.createElement('p');info.className='muted';info.textContent=e.time+(e.rem?' · Rappel activé':'');item.append(title,info);for(const [label,action] of [['Modifier',()=>editEvent(e)],['Supprimer',()=>{if(confirm('Supprimer ce rendez-vous ?')){events=events.filter(x=>x.id!==e.id);saveEvents();resetEvent();showEvents();render()}}]]){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;item.append(b)}group.append(item)}const now=Date.now(),upcoming=events.filter(e=>eventMoment(e)>=now).sort((a,b)=>eventMoment(a)-eventMoment(b));const count=$('eventCount');count.textContent=upcoming.length;count.setAttribute('aria-label',upcoming.length+' rendez-vous à venir');}
+const originalRender=render;render=function(){originalRender();for(const b of document.querySelectorAll('[data-t]')){let date=new Date(+b.dataset.t).toISOString().slice(0,10);appendDots(b,date)}};
+const cal=$('calendar');let gesture=null,holdTimer,suppressUntil=0;
+function cancelHold(){clearTimeout(holdTimer);gesture=null}
+function openDate(t){resetEvent();formMode(true);$('eventDate').value=new Date(t).toISOString().slice(0,10);$('appointments').open=true;$('eventName').focus({preventScroll:true});$('appointments').scrollIntoView({behavior:'smooth',block:'start'})}
+cal.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;cancelHold();suppressUntil=0;let b=e.target.closest('[data-t]');if(!b)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,t:+b.dataset.t,mode:'pending'};holdTimer=setTimeout(()=>{if(gesture&&gesture.mode==='pending'){gesture.mode='held';if(navigator.vibrate)navigator.vibrate(25)}},400)});
+cal.addEventListener('pointermove',e=>{let g=gesture;if(!g||e.pointerId!==g.id)return;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>10){clearTimeout(holdTimer);g.mode='moved'}});
+cal.addEventListener('pointerup',e=>{let g=gesture;if(!g||e.pointerId!==g.id)return;cancelHold();if(g.mode!=='pending'){suppressUntil=Date.now()+450;if(g.mode==='held')openDate(g.t)}});
+cal.addEventListener('click',e=>{let b=e.target.closest('[data-nav]');if(b){move(Number(b.dataset.nav))}});
+cal.addEventListener('pointercancel',cancelHold);
+cal.addEventListener('contextmenu',e=>{if(e.target.closest('[data-t]'))e.preventDefault()});
+cal.addEventListener('click',e=>{if(e.target.closest('[data-t]')&&Date.now()<suppressUntil){e.stopImmediatePropagation();e.preventDefault()}},true);
+$('eventReminder').onchange=()=>{{$('eventDelayWrap').hidden=!$('eventReminder').checked;$('soundOptions').hidden=!$('eventReminder').checked}};$('eventCancel').onclick=()=>resetEvent();$('eventAdd').onclick=()=>{resetEvent();formMode(true);$('eventName').focus()};
+$('eventForm').onsubmit=e=>{e.preventDefault();let name=$('eventName').value.trim();if(!name)return;let item={id:editing||String(Date.now())+'-'+Math.random(),name,date:$('eventDate').value,time:$('eventTime').value,rem:$('eventReminder').checked,delay:Number($('eventDelay').value),sound:$('eventSound').checked,vibration:$('eventVibration').checked,tone:$('eventTone').value,color:$('eventForm').elements.eventColor.value,notified:false};events=events.filter(x=>x.id!==item.id);events.push(item);if(saveEvents()){$('eventStatus').textContent='Rendez-vous enregistré.';resetEvent();$('appointments').open=false}showEvents();render()};
+let audioCtx;function unlockAudio(){try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume().catch(()=>{})}catch{}}document.addEventListener('pointerdown',unlockAudio,{once:true});function playTone(tone){try{unlockAudio();if(!audioCtx)return;let notes=({bell:[880,660],chime:[523,659,784],beep:[800,800],alarm:[900,500,900,500]})[tone]||[880,660];notes.forEach((f,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*.3;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.26)})}catch{}}$('testTone').onclick=()=>playTone($('eventTone').value);document.addEventListener('click', e => {
+  const target = e.target;
+  if (!(target instanceof Element) || target.closest('dialog, #rtWelcome')) return;
+  const interactive = target.closest('summary, button, input, select, textarea, label, a, [role=button], [contenteditable], #themeMenu');
+  for (const id of ['settings', 'appointments', 'restMenu', 'suggestions']) {
+    const menu = $(id);
+    if (!menu.open) continue;
+    if (menu.contains(target) && interactive) continue;
+    if (id === 'settings' && menu.parentElement.contains(target) && interactive) continue;
+    menu.open = false;
+  }
+}, true);function checkReminders(){let now=Date.now();for(const e of events){let t=eventMoment(e);if(e.rem&&!e.notified&&now>=t-e.delay*60000&&now<=t){e.notified=true;saveEvents();$('eventStatus').textContent='Rappel : '+e.name+' à '+e.time;if(e.sound!==false)playTone(e.tone);if(e.vibration!==false&&navigator.vibrate)navigator.vibrate([200,100,200]);setTimeout(()=>alert('RailTime — Rappel : '+e.name+' à '+e.time),1300)}}showEvents()};resetEvent();showEvents();render();setInterval(checkReminders,30000);checkReminders();
+
+let pickerDate='',pickerY,pickerM;
+function syncDateButton(){let v=$('eventDate').value;$('pickEventDate').textContent=v?fmt(Date.parse(v+'T00:00:00Z'),{day:'2-digit',month:'2-digit',year:'numeric'}):'Choisir une date'}
+function drawPicker(){ $('pickerGroup').textContent='Sélectionnez une date · Repos '+g;$('pickerMonth').textContent=fmt(utc(pickerY,pickerM,1),{month:'long',year:'numeric'});let grid=$('pickerGrid');grid.innerHTML=['L','M','M','J','V','S','D'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((new Date(utc(pickerY,pickerM,1)).getUTCDay()+6)%7);for(let d=1;d<=new Date(utc(pickerY,pickerM+1,0)).getUTCDate();d++){let t=utc(pickerY,pickerM,d),v=new Date(t).toISOString().slice(0,10),b=document.createElement('button');b.type='button';const service=phase(t);b.className='day '+(rest(t)===g?'rest':service?'phase'+service:'')+(v===pickerDate?' picker-selected':'')+(t===td?' today':'');b.textContent=d;if(service){const label=document.createElement('span');label.className='picker-service';label.textContent=service;b.append(label)}b.setAttribute('aria-label',fmt(t,{dateStyle:'full'})+(rest(t)===g?' · Mon repos':service?' · '+names[service]:''));b.setAttribute('aria-pressed',String(v===pickerDate));appendDots(b,v);b.onclick=()=>{pickerDate=v;drawPicker()};grid.append(b)}}
+$('pickEventDate').onclick=()=>{pickerDate=$('eventDate').value||localDay();let d=new Date(pickerDate+'T00:00:00Z');pickerY=d.getUTCFullYear();pickerM=d.getUTCMonth();drawPicker();$('dateDialog').showModal()};
+function shiftPicker(n){let d=new Date(utc(pickerY,pickerM+n,1));pickerY=d.getUTCFullYear();pickerM=d.getUTCMonth();drawPicker()}
+$('pickerPrev').onclick=()=>shiftPicker(-1);$('pickerNext').onclick=()=>shiftPicker(1);$('pickerCancel').onclick=()=>$('dateDialog').close();$('pickerOK').onclick=()=>{$('eventDate').value=pickerDate;syncDateButton();$('dateDialog').close()};
+const oldReset=resetEvent;resetEvent=function(){oldReset();syncDateButton()};const oldEdit=editEvent;editEvent=function(e){oldEdit(e);syncDateButton()};const oldOpen=openDate;openDate=function(t){oldOpen(t);syncDateButton()};syncDateButton();
+$('suggestionForm').addEventListener('submit',e=>e.preventDefault());
+
+// Mesurer le contenu à sa taille minimale, puis répartir le surplus.
+(() => {
+ const main=document.querySelector('main');
+ let frame=0;
+ function fit(){
+  frame=0;
+  const grid=main.querySelector('#calendar .grid'); if(!grid)return;
+  main.style.setProperty('--day-height','44px');
+  if(main.querySelector('details[open]'))return;
+  const rows=Math.ceil((grid.children.length-7)/7);
+  const footer=main.querySelector('footer');
+  const bottom=footer.getBoundingClientRect().bottom+parseFloat(getComputedStyle(main).paddingBottom);
+  const height=Math.min(window.innerHeight,window.visualViewport?.height||window.innerHeight);
+  // Le pied de page ne doit pas absorber le surplus pendant la mesure.
+  const extra=height-bottom+parseFloat(getComputedStyle(footer).marginTop);
+  main.style.setProperty('--day-height',Math.max(44,Math.floor(44+extra/rows))+'px');
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
+ window.addEventListener('resize',schedule); window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ main.addEventListener('toggle',schedule,true);
+ new MutationObserver(schedule).observe(main,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+ document.fonts?.ready.then(schedule); fit();
+})();
+</script>
+
+<script>try { localStorage.removeItem("railtime." + "analytics.consent"); } catch {} </script>
+<div id="rtWelcome" hidden role="button" tabindex="0" aria-label="Fermer le message d’accueil"><h2>RailTime</h2><svg class="rtMetro" viewBox="0 0 200 160" aria-hidden="true"><defs><linearGradient id="rtSilver" x2="1" y2=".5"><stop stop-color="#a3b7c8"/><stop offset=".45" stop-color="#f8fcff"/><stop offset="1" stop-color="#a4bdcf"/></linearGradient><linearGradient id="rtGlass" x2=".3" y2="1"><stop stop-color="#355467"/><stop offset="1" stop-color="#091d2d"/></linearGradient></defs><circle cx="100" cy="80" r="70" fill="#d9e7f5"/><path d="M75 118L65 151M125 118L135 151M69 137H131M65 150H135" stroke="#64788b" stroke-width="4" stroke-linecap="round"/><g class="rtTrain"><rect x="57" y="126" width="18" height="21" rx="5" fill="#293d4d"/><rect x="125" y="126" width="18" height="21" rx="5" fill="#293d4d"/><path d="M40 43Q40 13 68 13H132Q160 13 160 43L155 120Q154 140 132 140H68Q46 140 45 120Z" fill="url(#rtSilver)" stroke="#708da2" stroke-width="1.5"/><path d="M44 43Q44 17 70 17H130Q156 17 156 43L151 100H49Z" fill="#168fae"/><path d="M53 43Q53 25 73 25H127Q147 25 147 43L143 91H57Z" fill="url(#rtGlass)"/><rect x="72" y="31" width="56" height="13" rx="3" fill="#091d2d"/><text x="100" y="40" font-size="9" text-anchor="middle" fill="#d5faff">RailTime</text><path d="M60 49H139V83H60Z" fill="#7595a9" opacity=".3"/><path d="M100 49V83" stroke="#142f40" stroke-width="3"/><path d="M65 51H82L65 78Z" fill="white" opacity=".17"/><rect x="53" y="105" width="94" height="23" rx="10" fill="#15394e"/><g class="rtLights" fill="#efffff"><rect x="59" y="110" width="23" height="5" rx="2.5"/><rect x="118" y="110" width="23" height="5" rx="2.5"/></g><rect x="88" y="134" width="24" height="12" rx="4" fill="#354a5c"/><path d="M86 118H114" stroke="#3cb8cf" stroke-width="3" stroke-linecap="round"/></g></svg><h3>Bienvenue à bord !</h3><p>Vos services, vos repos,<br>vos moments de vie.</p><strong class="rtMotto">Pensé pour vous,<br>adapté à votre rythme.</strong><small>kb solutions</small></div>
+<script>
+(()=>{
+ const keys=['ratpRepos','ratpPhase','ratpTheme','railtimeEvents'];
+ const status=document.getElementById('rtBackupStatus');
+ const file=document.getElementById('rtFile');
+ const day=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
+ document.getElementById('rtExport').onclick=()=>{try{const data=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));const url=URL.createObjectURL(new Blob([JSON.stringify({format:'RailTime',version:1,data},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='RailTime-sauvegarde-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Vérifiez le fichier dans Téléchargements.'}catch{status.textContent='Sauvegarde impossible.'}};
+ document.getElementById('rtImport').onclick=()=>file.click();
+ file.onchange=async()=>{let old;try{const f=file.files[0];if(!f)return;if(f.size>5000000)throw Error();const b=JSON.parse(await f.text());if(b.format!=='RailTime'||b.version!==1||!b.data||!keys.every(k=>Object.hasOwn(b.data,k)&&(b.data[k]===null||typeof b.data[k]==='string')))throw Error();const d=b.data;if(d.ratpRepos!==null&&!['1','2','3'].includes(d.ratpRepos))throw Error();if(d.ratpTheme!==null&&!['light','dark','rose','lavande','peche','sauge'].includes(d.ratpTheme))throw Error();if(d.ratpPhase!==null){const p=JSON.parse(d.ratpPhase);if(!p||typeof p.bi!=='boolean'||!['JM','MN'].includes(p.pair)||!p.pair.includes(p.first)||typeof p.anchor!=='string'||(p.anchor&&!/^\d{4}-\d{2}-\d{2}$/.test(p.anchor)))throw Error()}if(d.railtimeEvents!==null){const e=JSON.parse(d.railtimeEvents);if(!Array.isArray(e)||!e.every(x=>x&&typeof x.name==='string'&&typeof x.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&/^\d{2}:\d{2}$/.test(x.time)&&Number.isFinite(Date.parse(x.date+'T'+x.time))))throw Error()}if(!confirm('Remplacer les rendez-vous et paramètres actuels par cette sauvegarde ?'))return;old=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));for(const k of keys){if(d[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,d[k])}location.reload()}catch{if(old){try{for(const k of keys){if(old[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[k])}}catch{}}status.textContent='Restauration impossible : fichier invalide ou stockage indisponible.'}finally{file.value=''}};
+ const welcome=document.getElementById('rtWelcome');
+ let welcomeTimer, welcomeFade;
+ function closeWelcome(){clearTimeout(welcomeTimer);clearTimeout(welcomeFade);welcome.style.opacity='0';welcomeFade=setTimeout(()=>{welcome.hidden=true},300)}
+ function showWelcome(){clearTimeout(welcomeTimer);clearTimeout(welcomeFade);welcome.hidden=false;welcome.style.opacity='1';const metro=welcome.querySelector('.rtMetro');metro.replaceWith(metro.cloneNode(true));welcomeTimer=setTimeout(closeWelcome,3700)}
+ welcome.onclick=closeWelcome;
+ welcome.onkeydown=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();closeWelcome()}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')showWelcome()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)showWelcome()});
+ if(document.visibilityState==='visible')showWelcome();
+})();
+</script></body>
+</html>
