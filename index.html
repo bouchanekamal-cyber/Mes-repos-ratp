@@ -271,16 +271,48 @@ main > section.next-rest {padding-block:4px;}
 main > header.brand-header {padding-block:clamp(6px,1dvh,10px)}
 .brand-header svg.brand-logo {aspect-ratio:1; background:linear-gradient(145deg,#102d4c,#167e9e); padding:3px; box-sizing:border-box;}
 </style>
+<style>
+#rtConsent{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));background:#eef5f4;color:#163b3b}
+#rtConsent .consent-card{width:min(100%,420px);height:auto;padding:26px 22px;background:#fff;border:1px solid #d6e5e3;border-radius:22px;text-align:center;box-shadow:0 12px 40px #173c6012}
+#rtConsent img{width:72px;height:72px;border-radius:17px;margin-bottom:12px}
+#rtConsent h1{font-size:24px;line-height:1.2;color:#006e68;margin:0 0 16px}
+#rtConsent p{font-size:15px;line-height:1.55;margin:0 0 12px}
+#rtConsent .consent-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 14px}
+#rtConsent button{min-height:48px;font-weight:700;border-radius:12px;border:1px solid #007d78;color:#006e68;background:white;padding:10px 6px}
+#rtConsent #rtAccept{background:#007d78;color:white}
+#rtConsent a{color:#006e68;text-decoration:underline;font-size:14px}
+#rtConsent .consent-status{color:#92400e;margin:12px 0;font-weight:600}
+#rtConsent small{display:block;color:#50706c;margin-top:18px;font-size:12px;letter-spacing:.04em}
+#rtResetConsent{width:100%;margin-top:10px;font-size:14px}
+</style>
 </head>
 <body>
+<div id="rtConsent">
+ <div class="consent-card" aria-labelledby="rtConsentTitle">
+  <img src="./icon-192.png" alt="RailTime">
+  <h1 id="rtConsentTitle">Votre confidentialité</h1>
+  <p>Vos rendez-vous, jours de repos, services et préférences sont conservés localement sur votre appareil.</p>
+  <p>RailTime ne transmet pas ces données à KB solutions.</p>
+  <p>Pour utiliser RailTime, veuillez accepter ce fonctionnement.</p>
+  <p id="rtConsentStatus" class="consent-status" role="status" hidden></p>
+  <div class="consent-actions">
+   <button id="rtRefuse" type="button">Refuser</button>
+   <button id="rtAccept" type="button">Accepter</button>
+  </div>
+  <a href="./confidentialite.html">Politique de confidentialité</a>
+  <small>kb solutions</small>
+  <noscript><p>Activez JavaScript pour utiliser RailTime.</p></noscript>
+ </div>
+</div>
+<template id="rtApplication">
 <main><header class="brand-header"><svg class="brand-logo" viewBox="0 0 200 160" aria-hidden="true"><defs><linearGradient id="brandSilver" x2="1" y2=".5"><stop stop-color="#a3b7c8"/><stop offset=".45" stop-color="#f8fcff"/><stop offset="1" stop-color="#a4bdcf"/></linearGradient><linearGradient id="brandGlass" x2=".3" y2="1"><stop stop-color="#355467"/><stop offset="1" stop-color="#091d2d"/></linearGradient></defs><circle cx="100" cy="80" r="70" fill="#d9e7f5"/><path d="M75 118L65 151M125 118L135 151M69 137H131M65 150H135" stroke="#64788b" stroke-width="4" stroke-linecap="round"/><g ><rect x="57" y="126" width="18" height="21" rx="5" fill="#293d4d"/><rect x="125" y="126" width="18" height="21" rx="5" fill="#293d4d"/><path d="M40 43Q40 13 68 13H132Q160 13 160 43L155 120Q154 140 132 140H68Q46 140 45 120Z" fill="url(#brandSilver)" stroke="#708da2" stroke-width="1.5"/><path d="M44 43Q44 17 70 17H130Q156 17 156 43L151 100H49Z" fill="#168fae"/><path d="M53 43Q53 25 73 25H127Q147 25 147 43L143 91H57Z" fill="url(#brandGlass)"/><rect x="72" y="31" width="56" height="13" rx="3" fill="#091d2d"/><text x="100" y="40" font-size="9" text-anchor="middle" fill="#d5faff">RailTime</text><path d="M60 49H139V83H60Z" fill="#7595a9" opacity=".3"/><path d="M100 49V83" stroke="#142f40" stroke-width="3"/><path d="M65 51H82L65 78Z" fill="white" opacity=".17"/><rect x="53" y="105" width="94" height="23" rx="10" fill="#15394e"/><g  fill="#efffff"><rect x="59" y="110" width="23" height="5" rx="2.5"/><rect x="118" y="110" width="23" height="5" rx="2.5"/></g><rect x="88" y="134" width="24" height="12" rx="4" fill="#354a5c"/><path d="M86 118H114" stroke="#3cb8cf" stroke-width="3" stroke-linecap="round"/></g></svg><div class="brand-copy"><h1>RailTime</h1><p class="tagline">Le calendrier qui suit votre rythme.</p></div></header>
-<section><div class="settings-row"><details id="settings"><summary>⚙ Mes paramètres</summary><div class="settings-content"><strong>Repos</strong><select hidden id="groupToggle" aria-label="Repos"><option value="1">Repos 1</option><option value="2">Repos 2</option><option value="3">Repos 3</option></select><span class="rtChoices" role="group" aria-label="Repos"><button type="button" data-choice="groupToggle" data-value="1" aria-pressed="false">Repos 1</button><button type="button" data-choice="groupToggle" data-value="2" aria-pressed="false">Repos 2</button><button type="button" data-choice="groupToggle" data-value="3" aria-pressed="false">Repos 3</button></span><hr><label><input type="checkbox" id="bi"> <strong>Je travaille en bi-phase</strong></label><div id="phaseSettings" hidden><label for="pair">Type de bi-phase</label><select hidden id="pair"><option value="JM">Jour / Mixte</option><option value="MN">Mixte / Nuit</option></select><span class="rtChoices" role="group" aria-label="Type de bi-phase"><button type="button" data-choice="pair" data-value="JM" aria-pressed="false">Jour / Mixte</button><button type="button" data-choice="pair" data-value="MN" aria-pressed="false">Mixte / Nuit</button></span><div><strong>Mon service du jour</strong><p id="serviceDate"></p><p id="serviceNote" class="muted"></p><div id="first" class="row" role="group" aria-label="Choix du service"></div></div><p id="phaseError" role="status" class="muted"></p></div><hr><label><strong>Thème</strong></label><div class="theme-picker"><button id="themeToggle" type="button" aria-expanded="false" aria-controls="themePanel">Thème de couleur</button><div id="themePanel" hidden><div class="theme-options" role="group" aria-label="Choix de couleur"><button type="button" data-theme="light" aria-pressed="false" style="--swatch:#ffffff;--swatch-ink:#163b3b">Clair</button><button type="button" data-theme="dark" aria-pressed="false" style="--swatch:#203d3b;--swatch-ink:#ffffff">Sombre</button><button type="button" data-theme="rose" aria-pressed="false" style="--swatch:#f9e9ee;--swatch-ink:#633449">Rose poudré</button><button type="button" data-theme="lavande" aria-pressed="false" style="--swatch:#efebfa;--swatch-ink:#49376c">Lavande</button><button type="button" data-theme="peche" aria-pressed="false" style="--swatch:#fff0e5;--swatch-ink:#713f30">Pêche pastel</button><button type="button" data-theme="sauge" aria-pressed="false" style="--swatch:#e9f0e5;--swatch-ink:#354b35">Vert sauge</button></div></div></div><button type="button" id="validateSettings">Valider mes paramètres</button></div></details><div class="quickGroup"><button type="button" id="savedGroup" aria-label="Changer de groupe de repos" aria-expanded="false"></button><div id="quickOptions" hidden></div></div></div></section>
+<section><div class="settings-row"><details id="settings"><summary>⚙ Mes paramètres</summary><div class="settings-content"><strong>Repos</strong><select hidden id="groupToggle" aria-label="Repos"><option value="1">Repos 1</option><option value="2">Repos 2</option><option value="3">Repos 3</option></select><span class="rtChoices" role="group" aria-label="Repos"><button type="button" data-choice="groupToggle" data-value="1" aria-pressed="false">Repos 1</button><button type="button" data-choice="groupToggle" data-value="2" aria-pressed="false">Repos 2</button><button type="button" data-choice="groupToggle" data-value="3" aria-pressed="false">Repos 3</button></span><hr><label><input type="checkbox" id="bi"> <strong>Je travaille en bi-phase</strong></label><div id="phaseSettings" hidden><label for="pair">Type de bi-phase</label><select hidden id="pair"><option value="JM">Jour / Mixte</option><option value="MN">Mixte / Nuit</option></select><span class="rtChoices" role="group" aria-label="Type de bi-phase"><button type="button" data-choice="pair" data-value="JM" aria-pressed="false">Jour / Mixte</button><button type="button" data-choice="pair" data-value="MN" aria-pressed="false">Mixte / Nuit</button></span><div><strong>Mon service du jour</strong><p id="serviceDate"></p><p id="serviceNote" class="muted"></p><div id="first" class="row" role="group" aria-label="Choix du service"></div></div><p id="phaseError" role="status" class="muted"></p></div><hr><label><strong>Thème</strong></label><div class="theme-picker"><button id="themeToggle" type="button" aria-expanded="false" aria-controls="themePanel">Thème de couleur</button><div id="themePanel" hidden><div class="theme-options" role="group" aria-label="Choix de couleur"><button type="button" data-theme="light" aria-pressed="false" style="--swatch:#ffffff;--swatch-ink:#163b3b">Clair</button><button type="button" data-theme="dark" aria-pressed="false" style="--swatch:#203d3b;--swatch-ink:#ffffff">Sombre</button><button type="button" data-theme="rose" aria-pressed="false" style="--swatch:#f9e9ee;--swatch-ink:#633449">Rose poudré</button><button type="button" data-theme="lavande" aria-pressed="false" style="--swatch:#efebfa;--swatch-ink:#49376c">Lavande</button><button type="button" data-theme="peche" aria-pressed="false" style="--swatch:#fff0e5;--swatch-ink:#713f30">Pêche pastel</button><button type="button" data-theme="sauge" aria-pressed="false" style="--swatch:#e9f0e5;--swatch-ink:#354b35">Vert sauge</button></div></div></div><button type="button" id="validateSettings">Valider mes paramètres</button><button type="button" id="rtResetConsent">Modifier mon accord de confidentialité</button></div></details><div class="quickGroup"><button type="button" id="savedGroup" aria-label="Changer de groupe de repos" aria-expanded="false"></button><div id="quickOptions" hidden></div></div></div></section>
 <section><details id="appointments"><summary><span class="menu-label">📅 Mes rendez-vous</span><span id="eventCount" aria-label="0 rendez-vous à venir">0</span></summary><button type="button" id="eventAdd" aria-label="Ajouter un rendez-vous">+</button><div id="eventList"></div><form id="eventForm" hidden><label>Intitulé du rendez-vous<input id="eventName" required maxlength="150" placeholder="Ex : Dentiste"></label><label for="pickEventDate">Date</label><input id="eventDate" type="hidden"><button type="button" id="pickEventDate" aria-haspopup="dialog">Choisir une date</button><dialog id="dateDialog" aria-label="Sélectionnez une date"><p id="pickerGroup"></p><div class="row"><button type="button" id="pickerPrev" aria-label="Mois précédent">‹</button><strong id="pickerMonth"></strong><button type="button" id="pickerNext" aria-label="Mois suivant">›</button></div><div id="pickerGrid" class="grid"></div><div class="row"><button type="button" id="pickerCancel">Annuler</button><button type="button" id="pickerOK">OK</button></div></dialog><label>Heure<input id="eventTime" type="time" required></label><fieldset id="eventColors"><legend>Couleur du rendez-vous (proposée automatiquement)</legend><label style="--event-color:#8b5cf6"><input type="radio" name="eventColor" value="#8b5cf6" aria-label="Violet" checked><span></span></label><label style="--event-color:#0d9488"><input type="radio" name="eventColor" value="#0d9488" aria-label="Turquoise"><span></span></label><label style="--event-color:#3b82f6"><input type="radio" name="eventColor" value="#3b82f6" aria-label="Bleu"><span></span></label><label style="--event-color:#e69a35"><input type="radio" name="eventColor" value="#e69a35" aria-label="Orange"><span></span></label><label style="--event-color:#e05252"><input type="radio" name="eventColor" value="#e05252" aria-label="Rouge"><span></span></label><label style="--event-color:#db649e"><input type="radio" name="eventColor" value="#db649e" aria-label="Rose"><span></span></label></fieldset><label><input id="eventReminder" type="checkbox"> Activer un rappel</label><label id="eventDelayWrap" hidden>Délai<select id="eventDelay"><option value="5">5 minutes avant</option><option value="15">15 minutes avant</option><option value="30">30 minutes avant</option><option value="60" selected>1 heure avant</option><option value="120">2 heures avant</option><option value="1440">24 heures avant</option><option value="2880">2 jours avant</option><option value="10080">1 semaine avant</option></select></label><div id="soundOptions" hidden><label><input type="checkbox" id="eventSound" checked> Sonnerie</label><label><input type="checkbox" id="eventVibration" checked> Vibration</label><label>Sonnerie de rappel<select id="eventTone"><option value="bell">Cloche douce</option><option value="chime">Carillon</option><option value="beep">Bip classique</option><option value="alarm">Alarme</option></select></label><button type="button" id="testTone">Écouter la sonnerie</button></div><button id="eventSave">Enregistrer</button><button type="button" id="eventCancel">Annuler</button><p class="muted">Rappels disponibles lorsque RailTime est ouvert. Pour un rappel application fermée, utilisez le calendrier du téléphone.</p></form></details><div id="eventStatus" role="status"></div></section>
 <section class="next-rest"><details id="restMenu"><summary><span class="rest-heading"><span>Mes repos</span><span id="restCountdown"></span></span><span id="summary"></span><span id="detail"></span></summary><div id="restBlocks"></div></details></section>
 
 <section><div id="calendar" aria-label="Calendrier mensuel"></div><p id="selected" aria-live="polite"></p><p style="margin:0 0 4px;font-size:13px;line-height:1.4">Appui long sur une date pour ajouter un rendez-vous.</p><button id="now" type="button">↶ Revenir à aujourd’hui</button></section>
 <footer style="text-align:center;font-size:0.85rem;padding:8px 0 16px"><strong>kb solutions</strong><div><a href="./confidentialite.html" style="color:inherit;font-size:0.8rem">Politique de confidentialité</a></div></footer></main>
-<script>function rtChoices(){document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(document.getElementById(b.dataset.choice).value===b.dataset.value)))}document.addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b)return;const sel=document.getElementById(b.dataset.choice);if(sel.value!==b.dataset.value){sel.value=b.dataset.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}rtChoices()});</script><script>
+<script type="text/plain" data-rt-script>function rtChoices(){document.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(document.getElementById(b.dataset.choice).value===b.dataset.value)))}document.addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b)return;const sel=document.getElementById(b.dataset.choice);if(sel.value!==b.dataset.value){sel.value=b.dataset.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}rtChoices()});</script><script type="text/plain" data-rt-script>
 // Reprendre les préférences enregistrées avant la version 108, sans écraser les nouvelles.
 (() => {
   const ancienPrefixe = String.fromCharCode(114, 97, 116, 112);
@@ -300,7 +332,7 @@ function renderMonths(){$('calendar').innerHTML=monthBlock(y*12+m)}
 function restRange(a,b){return fmt(a,{day:"numeric",month:"long",year:"numeric"})+" – "+fmt(b,{day:"numeric",month:"long",year:"numeric"})}let dateTimer;function clearDatePick(){clearTimeout(dateTimer);document.querySelectorAll(".date-picked").forEach(el=>el.classList.remove("date-picked"));$("selected").classList.remove("date-picked-detail");$("selected").textContent="Touchez une date pour consulter son détail."}function render(){clearDatePick();sync(); $('groupToggle').value=String(g);$('savedGroup').textContent=String(g);$('savedGroup').dataset.group=String(g);rtChoices();let t=td;while(rest(t)!==g)t+=ms;$('summary').textContent=t===td?'Vous êtes en repos':fmt(t,{dateStyle:'full'});let end=t;while(rest(end+ms)===g)end+=ms;$('detail').textContent=restRange(t,end)+' · '+((end-t)/ms+1)+' j'+(t===td?' restants':' de repos');$('restCountdown').textContent=String((end-t)/ms+1);$('restCountdown').setAttribute('aria-label',((end-t)/ms+1)+' jours de repos');let blocks=$('restBlocks');blocks.replaceChildren();let start=end+ms;for(let i=0;i<3;i++){while(rest(start)!==g)start+=ms;let last=start;while(rest(last+ms)===g)last+=ms;let line=document.createElement('p');line.textContent=restRange(start,last)+' · '+((last-start)/ms+1)+' j';blocks.append(line);start=last+ms;}renderMonths();$('selected').textContent='Touchez une date pour consulter son détail.'}function choose(x){if(g!==x)prefs.anchor='';g=x;try{localStorage.setItem('railtimePhase',JSON.stringify(prefs))}catch{};try{localStorage.setItem('railtimeRepos',x)}catch{}render()}function move(d){let t=new Date(utc(y,m+d,1));y=t.getUTCFullYear();m=t.getUTCMonth();render()}let pendingGroup=g;$('groupToggle').onchange=e=>{pendingGroup=Number(e.target.value);choose(pendingGroup)};$('now').onclick=()=>goToday('smooth');$('calendar').onclick=e=>{let b=e.target.closest('[data-t]');if(!b)return;clearDatePick();b.classList.add('date-picked');$('selected').classList.add('date-picked-detail');let t=+b.dataset.t,h=holidays(new Date(t).getUTCFullYear())[t];$('selected').textContent=fmt(t,{dateStyle:'full'})+' · '+(rest(t)===g?'Mon repos':(phase(t)?names[phase(t)]:'Hors repos'))+' · Repos '+rest(t)+(h?' · '+h:'');dateTimer=setTimeout(clearDatePick,5000)};render();
 
 const themes=['light','dark','rose','lavande','peche','sauge'];let selectedTheme='light';function applyTheme(t){if(!themes.includes(t))t='light';selectedTheme=t;document.body.classList.remove(...themes);document.body.classList.add(t);document.querySelectorAll('[data-theme]').forEach(btn=>{btn.setAttribute('aria-pressed',String(btn.dataset.theme===t));if(btn.dataset.theme===t){const toggle=$('themeToggle');toggle.textContent=btn.textContent;toggle.style.background=btn.style.getPropertyValue('--swatch');toggle.style.color=btn.style.getPropertyValue('--swatch-ink');}});}let savedTheme='light';try{savedTheme=localStorage.getItem('railtimeTheme')||'light'}catch{}applyTheme(savedTheme);$('themeToggle').onclick=()=>{const panel=$('themePanel');panel.hidden=!panel.hidden;$('themeToggle').setAttribute('aria-expanded',String(!panel.hidden));};document.querySelectorAll('[data-theme]').forEach(btn=>btn.onclick=()=>{applyTheme(btn.dataset.theme);try{localStorage.setItem('railtimeTheme',selectedTheme)}catch{}$('themePanel').hidden=true;$('themeToggle').setAttribute('aria-expanded','false');$('themeToggle').focus();});
-$('validateSettings').onclick=()=>{choose(g);$('savedGroup').textContent=String(g);$('savedGroup').dataset.group=String(g);$('settings').open=false;};if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(console.error);
+$('validateSettings').onclick=()=>{choose(g);$('savedGroup').textContent=String(g);$('savedGroup').dataset.group=String(g);$('settings').open=false;};
 
 $('savedGroup').textContent=String(g);$('savedGroup').dataset.group=String(g);
 let events=[];try{events=JSON.parse(localStorage.getItem('railtimeEvents')||'[]');if(!Array.isArray(events))events=[]}catch{}let editing=null;const eventColors=['#8b5cf6', '#0d9488', '#3b82f6', '#e69a35', '#e05252', '#db649e'];const eventColor=e=>eventColors.includes(e.color)?e.color:eventColors[0];
@@ -373,9 +405,9 @@ const oldReset=resetEvent;resetEvent=function(){oldReset();syncDateButton()};con
 })();
 </script>
 
-<script>try { localStorage.removeItem("railtime." + "analytics.consent"); } catch {} </script>
+<script type="text/plain" data-rt-script>try { localStorage.removeItem("railtime." + "analytics.consent"); } catch {} </script>
 <div id="rtWelcome" hidden role="button" tabindex="0" aria-label="Fermer le message d’accueil"><h2>RailTime</h2><svg class="rtMetro" viewBox="0 0 200 160" aria-hidden="true"><defs><linearGradient id="rtSilver" x2="1" y2=".5"><stop stop-color="#a3b7c8"/><stop offset=".45" stop-color="#f8fcff"/><stop offset="1" stop-color="#a4bdcf"/></linearGradient><linearGradient id="rtGlass" x2=".3" y2="1"><stop stop-color="#355467"/><stop offset="1" stop-color="#091d2d"/></linearGradient></defs><circle cx="100" cy="80" r="70" fill="#d9e7f5"/><path d="M75 118L65 151M125 118L135 151M69 137H131M65 150H135" stroke="#64788b" stroke-width="4" stroke-linecap="round"/><g class="rtTrain"><rect x="57" y="126" width="18" height="21" rx="5" fill="#293d4d"/><rect x="125" y="126" width="18" height="21" rx="5" fill="#293d4d"/><path d="M40 43Q40 13 68 13H132Q160 13 160 43L155 120Q154 140 132 140H68Q46 140 45 120Z" fill="url(#rtSilver)" stroke="#708da2" stroke-width="1.5"/><path d="M44 43Q44 17 70 17H130Q156 17 156 43L151 100H49Z" fill="#168fae"/><path d="M53 43Q53 25 73 25H127Q147 25 147 43L143 91H57Z" fill="url(#rtGlass)"/><rect x="72" y="31" width="56" height="13" rx="3" fill="#091d2d"/><text x="100" y="40" font-size="9" text-anchor="middle" fill="#d5faff">RailTime</text><path d="M60 49H139V83H60Z" fill="#7595a9" opacity=".3"/><path d="M100 49V83" stroke="#142f40" stroke-width="3"/><path d="M65 51H82L65 78Z" fill="white" opacity=".17"/><rect x="53" y="105" width="94" height="23" rx="10" fill="#15394e"/><g class="rtLights" fill="#efffff"><rect x="59" y="110" width="23" height="5" rx="2.5"/><rect x="118" y="110" width="23" height="5" rx="2.5"/></g><rect x="88" y="134" width="24" height="12" rx="4" fill="#354a5c"/><path d="M86 118H114" stroke="#3cb8cf" stroke-width="3" stroke-linecap="round"/></g></svg><h3>Bienvenue à bord !</h3><p>Vos services, vos repos,<br>vos moments de vie.</p><strong class="rtMotto">Pensé pour vous,<br>adapté à votre rythme.</strong><small>kb solutions</small></div>
-<script>
+<script type="text/plain" data-rt-script>
 (()=>{
  const welcome=document.getElementById('rtWelcome');
  let welcomeTimer, welcomeFade;
@@ -387,7 +419,59 @@ const oldReset=resetEvent;resetEvent=function(){oldReset();syncDateButton()};con
  window.addEventListener('pageshow',e=>{if(e.persisted)showWelcome()});
  if(document.visibilityState==='visible')showWelcome();
 })();
-</script><script>const rtRender98=render;render=function(){rtRender98();showEvents()};</script><script>
+</script><script type="text/plain" data-rt-script>const rtRender98=render;render=function(){rtRender98();showEvents()};</script><script type="text/plain" data-rt-script>
 (()=>{const b=$('savedGroup'),menu=$('quickOptions');function close(){menu.hidden=true;b.setAttribute('aria-expanded','false')}b.onclick=()=>{if(!menu.hidden){close();return}menu.replaceChildren();for(const n of [1,2,3])if(n!==g){const opt=document.createElement('button');opt.type='button';opt.textContent=n;opt.setAttribute('aria-label','Repos '+n);opt.onclick=()=>{choose(n);b.textContent=n;b.dataset.group=n;close()};menu.append(opt)}menu.hidden=false;b.setAttribute('aria-expanded','true')};document.addEventListener('click',e=>{if(!e.target.closest('.quickGroup'))close()});let start;const grid=$('pickerGrid');grid.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]});grid.addEventListener('pointercancel',()=>start=null);grid.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy))shiftPicker(dx<0?1:-1)});function refreshDay(){const d=new Date(),next=utc(d.getFullYear(),d.getMonth(),d.getDate());if(next!==td){td=next;render()}}setInterval(refreshDay,1000);document.addEventListener('visibilitychange',refreshDay);})();
-</script></body>
+</script></template>
+<script>
+(() => {
+  const key = 'railtime.localStorageAgreement.v1';
+  const gate = document.getElementById('rtConsent');
+  const template = document.getElementById('rtApplication');
+  const status = document.getElementById('rtConsentStatus');
+  let started = false;
+  function showStatus(message) {
+    status.textContent = message;
+    status.hidden = false;
+  }
+  function accepted() {
+    try { return localStorage.getItem(key) === 'accepted'; }
+    catch { return false; }
+  }
+  function openApp() {
+    if (started || !accepted()) return;
+    started = true;
+    const content = template.content.cloneNode(true);
+    template.replaceWith(content);
+    gate.remove();
+    for (const original of document.querySelectorAll('script[data-rt-script]')) {
+      const script = document.createElement('script');
+      script.textContent = original.textContent;
+      original.replaceWith(script);
+    }
+    document.getElementById('rtResetConsent').addEventListener('click', () => {
+      if (!confirm('Revenir à l’écran de confidentialité ? Vos rendez-vous et réglages déjà enregistrés seront conservés.')) return;
+      try { localStorage.removeItem(key); location.reload(); }
+      catch { alert('Impossible de modifier votre choix sur cet appareil.'); }
+    });
+  }
+  document.getElementById('rtAccept').addEventListener('click', () => {
+    try {
+      localStorage.setItem(key, 'accepted');
+      if (!accepted()) throw new Error('Stockage indisponible');
+    } catch {
+      showStatus('Impossible de mémoriser votre accord. Autorisez le stockage local puis réessayez.');
+      return;
+    }
+    openApp();
+  });
+  document.getElementById('rtRefuse').addEventListener('click', () => {
+    showStatus('Accès à RailTime bloqué. Vous pouvez accepter à tout moment pour continuer.');
+  });
+  if (accepted()) openApp();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  }
+})();
+</script>
+</body>
 </html>
